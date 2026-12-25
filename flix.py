@@ -550,6 +550,10 @@ $('#q').addEventListener('input', render);
 document.addEventListener('visibilitychange', () => document.hidden || load());
 setInterval(() => document.hidden || load(), 3000);  // new downloads, and your progress after VLC closes
 load().then(() => $('#hero .play')?.focus());  // open Flix, press Enter, you're watching
+// One Flix window: the newest one stays (it opens in front), older ones close themselves.
+const born = performance.timeOrigin + performance.now(), others = new BroadcastChannel('flix');
+others.onmessage = e => e.data > born && window.close();
+others.postMessage(born);
 </script></body></html>'''
 
 

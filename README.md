@@ -77,3 +77,7 @@ Started from a terminal, it moves to the background. Running it again while it's
 To change the port (4242) or VLC's control port (4243), edit the constants at the top of `flix.py`.
 
 Watch history, thumbnails and episode info live in `~/.cache/flix/`. Downloaded subtitles are saved next to each video as `<video>.en.srt`.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

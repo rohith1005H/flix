@@ -399,6 +399,7 @@ class Handler(BaseHTTPRequestHandler):
 
 PAGE = r'''<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Flix</title>
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="%23141414"/><path d="M22 12h24v9H32v8h12v9H32v14H22z" fill="%23e50914"/></svg>'>
 <style>
 :root{--bg:#141414;--fg:#e5e5e5;--dim:#999;--red:#e50914}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,sans-serif}
@@ -603,8 +604,11 @@ if __name__ == '__main__':
         sys.exit(selftest())
     url = f'http://127.0.0.1:{PORT}'
     app = next(filter(shutil.which, ('google-chrome-stable', 'google-chrome', 'chromium', 'brave-browser')), None)
-    show = lambda: subprocess.Popen([app, f'--app={url}'], start_new_session=True, stdout=subprocess.DEVNULL,
-                                    stderr=subprocess.DEVNULL) if app else webbrowser.open(url)  # own window, no tabs
+    # Its own browser profile, so it's its own process with its own window class ("Flix"): the taskbar shows it as
+    # a separate app you can pin, instead of grouping it with your Chrome windows.
+    show = lambda: subprocess.Popen([app, f'--app={url}', '--class=Flix', f'--user-data-dir={CACHE / "window"}',
+                                     '--no-first-run', '--no-default-browser-check'], start_new_session=True,
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) if app else webbrowser.open(url)
     try:
         server = ThreadingHTTPServer(('127.0.0.1', PORT), Handler)
     except OSError:  # port taken: if it's Flix, just open another window

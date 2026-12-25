@@ -26,7 +26,7 @@ Flix only listens on `127.0.0.1`, and requests from other websites are refused.
 
 - Python 3.10+
 - VLC, ffmpeg (with ffprobe)
-- Chrome, Chromium or Brave, optional: Flix opens in its own app window. Without one it uses your default browser.
+- Chrome, Chromium or Brave, optional: Flix opens as its own app (its own window and taskbar entry, which you can pin), using a separate browser profile in `~/.cache/flix/window`. Without one it uses your default browser.
 - Optional, for downloading and syncing subtitles:
 
   ```sh
@@ -59,6 +59,7 @@ Exec=$HOME/.local/bin/flix
 Icon=$HOME/.local/share/flix/flix.svg
 Terminal=false
 Categories=AudioVideo;Video;Player;
+StartupWMClass=Flix
 DESKTOP
 cp ~/.local/share/applications/flix.desktop ~/Desktop/ && chmod +x ~/Desktop/flix.desktop
 ```

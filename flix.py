@@ -405,7 +405,8 @@ PAGE = r'''<!doctype html><html lang="en"><head><meta charset="utf-8">
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,sans-serif}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 header{position:fixed;inset:0 0 auto;z-index:5;display:flex;align-items:center;gap:24px;padding:16px 4%;
-  background:linear-gradient(#000c,#0000)}
+  background:linear-gradient(#000c,#0000);transition:background .3s}
+header.solid{background:var(--bg)}
 .logo{color:var(--red);font-weight:900;font-size:28px;letter-spacing:1px}
 #q{margin-left:auto;background:#000a;border:1px solid #fff6;color:#fff;padding:7px 12px;width:min(260px,45vw)}
 .hero{height:72vh;min-height:380px;background:center/cover;position:relative;display:flex;align-items:flex-end;padding:0 4% 12vh}
@@ -417,6 +418,9 @@ header{position:fixed;inset:0 0 auto;z-index:5;display:flex;align-items:center;g
 main{margin-top:-8vh;position:relative;z-index:2;padding-bottom:48px}
 section{margin:0 0 28px}h2{font-size:19px;margin:0 4% 8px}
 .row{display:flex;gap:6px;overflow-x:auto;padding:12px 4% 20px;scroll-snap-type:x mandatory;scroll-padding:0 4%;scrollbar-width:none}
+.rail{position:relative}
+.nav{position:absolute;top:12px;bottom:20px;z-index:4;width:4%;min-width:40px;background:#000b;color:#fff;font-size:44px;opacity:.6;transition:opacity .2s}
+.prev{left:0}.next{right:0}.rail:hover .nav,.nav:focus-visible{opacity:1}
 .cell{flex:0 0 clamp(180px,22vw,290px);position:relative;scroll-snap-align:start}
 .card{width:100%;aspect-ratio:16/9;position:relative;border-radius:4px;overflow:hidden;
   background:#222;transition:transform .2s}
@@ -486,8 +490,14 @@ const card = (it, badge = '', extra = '', attr = '') =>
   `<div class="cell"><button class="card" data-id="${it.id}" ${attr}><img loading="lazy" src="/thumb/${it.id}" alt="">` +
   `<span class="t">${esc(it.title)}</span>${badge ? `<span class="badge">${badge}</span>` : ''}${bar(it.seen)}</button>${extra}</div>`;
 $('#rows').innerHTML = ['Continue Watching', 'Recently Added', 'Series', 'Movies']
-  .map(name => `<section hidden><h2>${name}</h2><div class="row"></div></section>`).join('');
-const row = (i, cards) => { const s = $('#rows').children[i]; s.hidden = !cards.length; put(s.lastElementChild, cards.join('')); };
+  .map(name => `<section hidden><h2>${name}</h2><div class="rail"><button class="nav prev" aria-label="Scroll ${name} left" hidden>‹</button>` +
+    `<div class="row"></div><button class="nav next" aria-label="Scroll ${name} right" hidden>›</button></div></section>`).join('');
+// Arrows show only when there's more to see that way.
+const arrows = r => { r.previousElementSibling.hidden = r.scrollLeft < 5; r.nextElementSibling.hidden = r.scrollLeft + r.clientWidth > r.scrollWidth - 5; };
+document.querySelectorAll('.row').forEach(r => r.addEventListener('scroll', () => arrows(r), {passive: true}));
+addEventListener('resize', () => document.querySelectorAll('.row').forEach(arrows));
+addEventListener('scroll', () => $('header').classList.toggle('solid', scrollY > 40), {passive: true});
+const row = (i, cards) => { const s = $('#rows').children[i]; s.hidden = !cards.length; const r = s.querySelector('.row'); put(r, cards.join('')); arrows(r); };
 
 function render() {
   const q = $('#q').value.trim().toLowerCase(), ok = it => it.title.toLowerCase().includes(q);
@@ -538,6 +548,8 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.style.opacit
 document.addEventListener('click', async e => {
   const m = $('#modal');
   if (e.target === m || e.target.closest('.x')) return m.close();
+  const nav = e.target.closest('.nav');
+  if (nav) { const r = nav.parentElement.querySelector('.row'); return r.scrollBy({left: (nav.classList.contains('next') ? 1 : -1) * r.clientWidth * 0.8, behavior: 'smooth'}); }
   const rm = e.target.closest('[data-rm]');
   if (rm) { await fetch('/dismiss/' + rm.dataset.rm, {method: 'POST'}); return load(); }
   const tab = e.target.closest('[data-season]');
